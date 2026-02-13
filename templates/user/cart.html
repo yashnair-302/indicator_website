@@ -1,0 +1,110 @@
+{% extends "layout.html" %}
+
+{% block title %}Your Cart - Learning Resources{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Your Shopping Cart</h1>
+
+    {% if cart_items %}
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Cart Items List -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark">
+                    <h5 class="mb-0">Cart Items ({{ cart_items|length }})</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for cart_item, script in cart_items %}
+                        <div class="list-group-item cart-item">
+                            <div class="d-flex align-items-center">
+                                <img src="{{ script.image_url or 'https://images.unsplash.com/photo-1554260570-e9689a3418b8' }}" 
+                                     alt="{{ script.name }}" class="img-thumbnail me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                                <div class="flex-grow-1">
+                                    <h5 class="mb-1">{{ script.name }}</h5>
+                                    <p class="text-muted mb-0">{{ script.description|truncate(80) }}</p>
+                                    <span class="badge bg-secondary">
+                                        {% if cart_item.subscription_type == 'yearly' %}
+                                            Yearly Subscription
+                                        {% else %}
+                                            Monthly Subscription
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <div class="text-end ms-3">
+                                    {% if cart_item.subscription_type == 'yearly' %}
+                                        <h5 class="mb-2">₹{{ "%.0f"|format(script.price_yearly or (script.price * 750)) }}/year</h5>
+                                    {% else %}
+                                        <h5 class="mb-2">₹{{ "%.0f"|format(script.price_monthly or (script.price * 75)) }}/month</h5>
+                                    {% endif %}
+                                    <form action="{{ url_for('user.remove_from_cart', item_id=cart_item.id) }}" method="POST">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger remove-from-cart-btn">
+                                            <i class="bi bi-trash"></i> Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Cart Summary -->
+            <div class="card">
+                <div class="card-header bg-dark">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Subtotal:</span>
+                        <span>₹{{ "%.0f"|format(total) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Tax:</span>
+                        <span>₹0</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>Total:</strong>
+                        <h5>₹{{ "%.0f"|format(total) }}</h5>
+                    </div>
+
+                    {% if current_user.tradingview_id %}
+                    <div class="alert alert-info">
+                        <small><i class="bi bi-info-circle me-1"></i> Your TradingView Username: {{ current_user.tradingview_id }}</small>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <small><i class="bi bi-exclamation-triangle me-1"></i> TradingView username required. Please add your username before proceeding to checkout.</small>
+                    </div>
+                    {% endif %}
+
+                    <a href="{{ url_for('user.checkout') }}" class="btn btn-primary d-block">Proceed to Checkout</a>
+                </div>
+            </div>
+
+            <!-- Continue Shopping -->
+            <div class="mt-3">
+                <a href="{{ url_for('general.scripts') }}" class="btn btn-outline-secondary d-block">
+                    <i class="bi bi-arrow-left me-2"></i>Browse More Resources
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-cart-x fs-1 text-muted mb-3"></i>
+        <h3>Your cart is empty</h3>
+        <p class="text-muted">Looks like you haven't added any resources to your cart yet.</p>
+        <a href="{{ url_for('general.scripts') }}" class="btn btn-primary mt-3">
+            Browse Resources
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+
+{% extends "layout.html" %} {% block title %}Trading Analysis Tools - Educational Platform{% endblock %} {% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4">Learn Technical Analysis</h1>
+        <p class="lead mb-4">
+            Access educational resources to improve your market understanding.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('general.scripts') }}" class="btn btn-light btn-lg">Start Learning</a>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Scripts Section -->
+<section class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Featured Resources</h2>
+    </div>
+    <div class="scripts-container">
+        <div class="scripts-wrapper" id="autoScroll">
+            {% if scripts %} {% for script in scripts %}
+            <div class="script-item">
+                <div class="card script-card h-100">
+                    <img src="{{ script.image_url or 'https://images.unsplash.com/photo-1554260570-e9689a3418b8' }}"
+                        class="card-img-top" alt="{{ script.name }}" />
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ script.name }}</h5>
+                        <p class="card-text">{{ script.description|truncate(120) }}</p>
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fs-5">₹{{ "%.0f"|format(script.price_monthly) }}<small class="text-muted">/mo</small></span>
+                                <a href="{{ url_for('general.script_detail', script_id=script.id) }}"
+                                    class="btn btn-outline-secondary">Learn More</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %} {% else %}
+            <div class="col-12 text-center">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i> No resources available at the moment. Please check back later.
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="text-center mt-4">
+        <a href="{{ url_for('general.scripts') }}" class="btn btn-outline-light">View All Resources</a>
+    </div>
+</section>
+
+<!-- Learning Features Section -->
+<section class="bg-dark-subtle py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Key Features</h2>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-5 text-center mx-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="feature-icon mb-4">
+                    <i class="bi bi-graph-up"></i>
+                </div>
+                <h3 class="h4 mb-3">Professional Tools</h3>
+                <p class="mb-0">
+                    Access advanced technical analysis tools for market research
+                </p>
+            </div>
+            <div class="col-md-5 text-center mx-3" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-icon mb-4">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <h3 class="h4 mb-3">Market Analysis</h3>
+                <p class="mb-0">
+                    Simple tools to analyze market trends and patterns
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="bg-dark-subtle py-5">
+    <div class="container text-center">
+        <h2 class="mb-4">Ready to Start?</h2>
+        <p class="lead mb-4">
+            Begin your technical analysis education journey today.
+        </p>
+        <a href="{{ url_for('general.scripts') }}" class="btn btn-primary btn-lg">Start Learning</a>
+    </div>
+</section>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const container = document.querySelector(".scripts-wrapper");
+        const items = container.querySelectorAll(".script-item");
+        const totalPages = Math.ceil(items.length / 3);
+        let currentPage = 0;
+
+        function scrollNext() {
+            currentPage = (currentPage + 1) % totalPages;
+            container.scrollTo({
+                left: container.offsetWidth * currentPage,
+                behavior: "smooth",
+            });
+        }
+
+        setInterval(scrollNext, 3000);
+    });
+</script>
+{% endblock %}

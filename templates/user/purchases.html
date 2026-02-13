@@ -1,0 +1,143 @@
+{% extends "layout.html" %}
+
+{% block title %}Purchase History - Trading Scripts{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Purchase History</h1>
+    
+    {% if orders %}
+    <div class="card">
+        <div class="card-header bg-dark">
+            <h5 class="mb-0">Your Orders</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-dark-subtle">
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>
+                                <span class="badge bg-secondary">#{{ order.id }}</span>
+                                <small class="d-block text-muted mt-1">{{ order.razorpay_order_id }}</small>
+                            </td>
+                            <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>₹{{ "%.0f"|format(order.total_amount) }}</td>
+                            <td>
+                                {% if order.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                                {% elif order.status == 'completed' %}
+                                <span class="badge bg-success">Completed</span>
+                                {% elif order.status == 'failed' %}
+                                <span class="badge bg-danger">Failed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#orderDetails-{{ order.id }}">
+                                    <i class="bi bi-eye"></i> View
+                                </button>
+                            </td>
+                        </tr>
+                        <tr class="collapse" id="orderDetails-{{ order.id }}">
+                            <td colspan="5" class="p-0">
+                                <div class="card card-body m-2 border">
+                                    <h6>Items in this order:</h6>
+                                    <ul class="list-group list-group-flush mt-2">
+                                        {% for item in order.items %}
+                                        <li class="list-group-item bg-dark-subtle">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <strong>{{ item.script.name }}</strong>
+                                                    <small class="d-block text-muted">Script ID: {{ item.script.id }}</small>
+                                                </div>
+                                                <span>₹{{ "%.0f"|format(item.price) }}</span>
+                                            </div>
+                                            
+                                            {% set user_script = order.user_scripts|selectattr('script_id', 'equalto', item.script.id)|first %}
+                                            {% if user_script %}
+                                            <div class="mt-2">
+                                                <span class="me-2">Status:</span>
+                                                {% if user_script.approval_status == 'pending' %}
+                                                <span class="badge bg-warning text-dark">Pending Approval</span>
+                                                {% elif user_script.approval_status == 'approved' %}
+                                                <span class="badge bg-success">Approved</span>
+                                                <small class="ms-2 text-muted">on {{ user_script.approved_at.strftime('%Y-%m-%d') }}</small>
+                                                {% elif user_script.approval_status == 'rejected' %}
+                                                <span class="badge bg-danger">Rejected</span>
+                                                <a href="{{ url_for('user.submit_tradingview_id', user_script_id=user_script.id) }}" class="btn btn-sm btn-outline-danger ms-2">Update TradingView ID</a>
+                                                {% endif %}
+                                            </div>
+                                            <div class="mt-2">
+                                                <span class="badge bg-primary">
+                                                    {% if user_script.subscription_type == 'yearly' %}
+                                                        Yearly Subscription
+                                                    {% else %}
+                                                        Monthly Subscription
+                                                    {% endif %}
+                                                </span>
+                                                {% if user_script.expires_at %}
+                                                <small class="ms-2 text-muted">
+                                                    Expires: {{ user_script.expires_at.strftime('%Y-%m-%d') }}
+                                                </small>
+                                                {% endif %}
+                                            </div>
+                                            {% endif %}
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <small class="text-muted">Payment ID: {{ order.razorpay_payment_id or 'Not available' }}</small>
+                                        <span><strong>Total:</strong> ₹{{ "%.0f"|format(order.total_amount) }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-receipt fs-1 text-muted mb-3"></i>
+        <h3>No purchase history yet</h3>
+        <p class="text-muted">You haven't made any purchases yet.</p>
+        <a href="{{ url_for('general.scripts') }}" class="btn btn-primary mt-3">
+            Browse Resources
+        </a>
+    </div>
+    {% endif %}
+    
+    <!-- Quick Links -->
+    <div class="row mt-4">
+        <div class="col-md-6 mx-auto">
+            <div class="card">
+                <div class="card-header bg-dark">
+                    <h5 class="mb-0">Quick Links</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+                        </a>
+                        <a href="{{ url_for('general.scripts') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-cart-plus me-2"></i>Browse More Resources
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

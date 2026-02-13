@@ -1,0 +1,153 @@
+{% extends "layout.html" %}
+
+{% block title %}Checkout - Trading Scripts{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Checkout</h1>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Order Details -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark">
+                    <h5 class="mb-0">Order Details</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for cart_item, script in cart_items %}
+                        <div class="list-group-item">
+                            <div class="d-flex align-items-center">
+                                <img src="{{ script.image_url or 'https://images.unsplash.com/photo-1509017174183-0b7e0278f1ec' }}" 
+                                     alt="{{ script.name }}" class="img-thumbnail me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">{{ script.name }}</h6>
+                                    <p class="text-muted mb-0 small">
+                                        {% if cart_item.subscription_type == 'yearly' %}
+                                            Yearly Subscription
+                                        {% else %}
+                                            Monthly Subscription
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="text-end ms-3">
+                                    {% if cart_item.subscription_type == 'yearly' %}
+                                        <h6 class="mb-0">₹{{ "%.0f"|format(script.price_yearly or (script.price * 750)) }}</h6>
+                                    {% else %}
+                                        <h6 class="mb-0">₹{{ "%.0f"|format(script.price_monthly or (script.price * 75)) }}</h6>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark">
+                    <h5 class="mb-0">Your Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p class="mb-1 fw-bold">Name</p>
+                            <p>{{ current_user.first_name or '' }} {{ current_user.last_name or '' }}</p>
+                            <input type="hidden" id="user-name" value="{{ current_user.first_name or '' }} {{ current_user.last_name or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 fw-bold">Email</p>
+                            <p>{{ current_user.email }}</p>
+                            <input type="hidden" id="user-email" value="{{ current_user.email }}">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1 fw-bold">TradingView ID</p>
+                            <p>{{ current_user.tradingview_id or 'Not provided yet' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1 fw-bold">Account</p>
+                            <p>{{ current_user.username }}</p>
+                        </div>
+                    </div>
+
+                    {% if not current_user.tradingview_id %}
+                    <div class="alert alert-danger mt-3">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>TradingView username is required before completing your purchase. Please enter it to proceed.</strong>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Payment Summary -->
+            <div class="card">
+                <div class="card-header bg-dark">
+                    <h5 class="mb-0">Payment Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Subtotal:</span>
+                        <span>₹{{ "%.0f"|format(total) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Tax:</span>
+                        <span>₹0</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>Total:</strong>
+                        <h5>₹{{ "%.0f"|format(total) }}</h5>
+                    </div>
+
+                    <!-- Payment Button -->
+                    <button id="checkout-button" class="btn btn-primary btn-lg d-block w-100 mb-3" {% if not current_user.tradingview_id %}disabled{% endif %}>
+                        {% if current_user.tradingview_id %}
+                            Proceed to Payment
+                        {% else %}
+                            TradingView Username Required
+                        {% endif %}
+                    </button>
+
+                    <!-- Payment Status Messages -->
+                    <div id="payment-status"></div>
+
+                    <div class="text-center mt-3">
+                        <small class="text-muted">
+                            <i class="bi bi-shield-lock me-1"></i> Secure payment powered by Razorpay
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Return to Cart -->
+            <div class="mt-3">
+                <!-- Hidden user data for Razorpay -->
+                <div hidden
+                    data-user-name="{{ current_user.first_name }} {{ current_user.last_name }}"
+                    data-user-email="{{ current_user.email }}"
+                    data-user-contact="">
+                </div>
+                <a href="{{ url_for('user.cart') }}" class="btn btn-outline-secondary d-block">
+                    <i class="bi bi-arrow-left me-2"></i>Return to Cart
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Razorpay JS SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    // Set Razorpay Key ID for use in the razorpay.js file
+    const RazorpayKeyId = "{{ config['RAZORPAY_KEY_ID'] }}";
+</script>
+<script src="{{ url_for('static', filename='js/razorpay.js') }}"></script>
+{% endblock %}

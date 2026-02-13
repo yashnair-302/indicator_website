@@ -1,0 +1,84 @@
+{% extends "layout.html" %}
+
+{% block title %}Submit TradingView ID - Trading Scripts{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Submit TradingView ID</li>
+        </ol>
+    </nav>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-dark">
+                    <h4 class="mb-0">Submit TradingView ID for {{ script.name }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <img src="{{ script.image_url or 'https://images.unsplash.com/photo-1518186233392-c232efbf2373' }}" 
+                                 alt="{{ script.name }}" class="img-thumbnail me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                            <div>
+                                <h5>{{ script.name }}</h5>
+                                <span class="badge bg-secondary">Trading Script</span>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <strong>Why do we need your TradingView ID?</strong>
+                            <p class="mb-0 mt-1">Your TradingView ID is required to grant you access to this script on the TradingView platform. Our admin team will use this ID to approve your script access.</p>
+                        </div>
+                        
+                        {% if user_script.approval_status == 'rejected' %}
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Your previous TradingView ID was rejected.</strong>
+                            <p class="mb-0 mt-1">Please make sure to provide a valid TradingView ID associated with your account.</p>
+                        </div>
+                        {% endif %}
+                        
+                        <form method="POST" action="{{ url_for('user.submit_tradingview_id', user_script_id=user_script.id) }}">
+                            {{ form.hidden_tag() }}
+                            
+                            <div class="mb-3">
+                                <label for="tradingview_id" class="form-label">{{ form.tradingview_id.label }} <span class="text-danger">*</span></label>
+                                {{ form.tradingview_id(class="form-control", id="tradingview_id") }}
+                                {% if form.tradingview_id.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.tradingview_id.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">Enter your TradingView ID. This can be found in your TradingView account settings.</div>
+                            </div>
+                            
+                            {{ form.script_id(value=script.id) }}
+                            
+                            <div class="d-grid gap-2">
+                                {{ form.submit(class="btn btn-primary") }}
+                                <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>How to find your TradingView ID</h5>
+                        <ol class="mt-2">
+                            <li>Log in to your TradingView account</li>
+                            <li>Click on your profile icon in the top-right corner</li>
+                            <li>Select "Profile Settings" from the dropdown menu</li>
+                            <li>Your TradingView ID will be displayed on the profile page</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

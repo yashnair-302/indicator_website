@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+
+{% block title %}Browse Resources - Learning Resources{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Learning Resources</h1>
+        <div class="input-group w-auto">
+            <input type="text" id="scriptSearch" class="form-control" placeholder="Search resources...">
+            <button class="btn btn-outline-secondary" type="button">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Display Indicators -->
+    <div class="row g-4" id="scriptContainer">
+        {% if scripts %}
+            {% for script in scripts %}
+            <div class="col-md-4 script-item">
+                <div class="card script-card h-100">
+                    <img src="{{ script.image_url or 'https://images.unsplash.com/photo-1542744173-05336fcc7ad4' }}" class="card-img-top" alt="{{ script.name }}">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ script.name }}</h5>
+                        <p class="card-text">{{ script.description|truncate(120) }}</p>
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fs-5">₹{{ "%.0f"|format(script.price_monthly) }}<small class="text-muted">/mo</small></span>
+                                <a href="{{ url_for('general.script_detail', script_id=script.id) }}" class="btn btn-outline-secondary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i> No resources available at the moment. Please check back later.
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- No Results Message (hidden by default) -->
+    <div id="noResults" class="text-center py-5 d-none">
+        <i class="bi bi-search fs-1 text-muted"></i>
+        <p class="mt-3">No resources found matching your search.</p>
+        <button id="clearSearch" class="btn btn-outline-secondary">Clear Search</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('scriptSearch');
+        const scriptContainer = document.getElementById('scriptContainer');
+        const scriptItems = document.querySelectorAll('.script-item');
+        const noResults = document.getElementById('noResults');
+        const clearSearch = document.getElementById('clearSearch');
+
+        // Search functionality
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            let resultsFound = false;
+
+            scriptItems.forEach(item => {
+                const title = item.querySelector('.card-title').textContent.toLowerCase();
+                const description = item.querySelector('.card-text').textContent.toLowerCase();
+
+                if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                    item.style.display = '';
+                    resultsFound = true;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Show/hide no results message
+            if (resultsFound) {
+                noResults.classList.add('d-none');
+                scriptContainer.classList.remove('d-none');
+            } else {
+                noResults.classList.remove('d-none');
+                scriptContainer.classList.add('d-none');
+            }
+        });
+
+        // Clear search
+        clearSearch.addEventListener('click', function() {
+            searchInput.value = '';
+            scriptItems.forEach(item => {
+                item.style.display = '';
+            });
+            noResults.classList.add('d-none');
+            scriptContainer.classList.remove('d-none');
+        });
+    });
+</script>
+{% endblock %}

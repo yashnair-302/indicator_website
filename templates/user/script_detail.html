@@ -1,0 +1,110 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ script.name }} - Trading Indicators{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('general.index') }}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('general.scripts') }}">Resources</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ script.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Script Image -->
+        <div class="col-md-5">
+            <img src="{{ script.image_url or 'https://images.unsplash.com/photo-1518186233392-c232efbf2373' }}" class="img-fluid rounded" alt="{{ script.name }}">
+        </div>
+
+        <!-- Script Details -->
+        <div class="col-md-7">
+            <h1 class="mb-3">{{ script.name }}</h1>
+            <div class="mb-4">
+                <span class="badge bg-secondary">Learning Resource</span>
+                <span class="badge bg-info ms-2">TradingView Compatible</span>
+            </div>
+
+            <h5 class="mb-3">Choose Subscription Plan</h5>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <input type="radio" class="btn-check" name="subscription_type" id="monthly" value="monthly" checked>
+                    <label class="card h-100 w-100 subscription-card" for="monthly">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">Monthly</h5>
+                            <div class="fs-3 fw-bold mb-2">₹{{ "%.0f"|format(script.price_monthly) }}<small class="fs-6 text-muted">/month</small></div>
+                            <p class="card-text">Access to all features with monthly billing.</p>
+                        </div>
+                    </label>
+                </div>
+                <div class="col-md-6">
+                    <input type="radio" class="btn-check" name="subscription_type" id="yearly" value="yearly">
+                    <label class="card h-100 w-100 subscription-card" for="yearly">
+                        <div class="card-body">
+                            {% set yearly_savings = script.calculate_yearly_savings() %}
+                            {% if yearly_savings > 0 %}
+                            <span class="badge bg-warning text-dark position-absolute top-0 end-0 mt-2 me-2">Save {{ yearly_savings }}%</span>
+                            {% endif %}
+                            <h5 class="card-title text-primary">Yearly</h5>
+                            <div class="fs-3 fw-bold mb-2">₹{{ "%.0f"|format(script.price_yearly) }}<small class="fs-6 text-muted">/year</small></div>
+                            <p class="card-text">Best value! Pay once for a full year of access.</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h5>Description</h5>
+                <p>{{ script.description }}</p>
+            </div>
+
+            <div class="mt-4">
+                <h5>Features</h5>
+                <ul class="list-unstyled">
+                    {% for feature in script.features.split('\n') %}
+                    <li><i class="bi bi-check-circle-fill text-success me-2"></i>{{ feature }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            {% if current_user.is_authenticated %}
+                {% set in_cart = false %}
+                {% if current_user.cart %}
+                    {% for item in current_user.cart.items %}
+                        {% if item.script_id == script.id %}
+                            {% set in_cart = true %}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+
+                {% if in_cart %}
+                    <div class="alert alert-success mt-4">
+                        <i class="bi bi-cart-check me-2"></i> Resource added to cart.
+                        <a href="{{ url_for('user.cart') }}" class="alert-link">View Cart</a>
+                    </div>
+                {% else %}
+                    <form action="{{ url_for('user.add_to_cart', script_id=script.id) }}" method="POST" class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                        </button>
+                    </form>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info mt-4">
+                    <i class="bi bi-info-circle me-2"></i> Please <a href="{{ url_for('auth.login') }}" class="alert-link">log in</a> to purchase this indicator.
+                </div>
+            {% endif %}
+
+            {% if not current_user.tradingview_id %}
+            <div class="card bg-dark-subtle mt-4">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="bi bi-info-circle me-2"></i>TradingView Integration</h5>
+                    <p class="card-text mb-0">Kindly share your TradingView username before completing your purchase. This is necessary to enable access to the educational charting tool on your account.</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,217 @@
+{% extends "layout.html" %}
+
+{% block title %}Register - Trading Scripts{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-dark">
+                    <h4 class="mb-0 text-center">Create an Account</h4>
+                </div>
+                <div class="card-body">
+                    
+                    <form method="POST" action="{{ url_for('auth.register') }}">
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+                            <label for="username" class="form-label">{{ form.username.label }} <span class="text-danger">*</span></label>
+                            {{ form.username(class="form-control", id="username", placeholder="Choose a username") }}
+                            {% if form.username.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.username.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Username must be at least 4 characters</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">{{ form.email.label }} <span class="text-danger">*</span></label>
+                            {{ form.email(class="form-control", id="email", placeholder="Enter your email") }}
+                            {% if form.email.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.email.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col">
+                                <label for="first_name" class="form-label">{{ form.first_name.label }}</label>
+                                {{ form.first_name(class="form-control", id="first_name", placeholder="First name") }}
+                                {% if form.first_name.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.first_name.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col">
+                                <label for="last_name" class="form-label">{{ form.last_name.label }}</label>
+                                {{ form.last_name(class="form-control", id="last_name", placeholder="Last name") }}
+                                {% if form.last_name.errors %}
+                                    <div class="text-danger">
+                                        {% for error in form.last_name.errors %}
+                                            <small>{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">{{ form.password.label }} <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                {{ form.password(class="form-control", id="password", placeholder="Choose a password") }}
+                                <button class="btn btn-outline-secondary password-toggle" type="button" data-target="#password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.password.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Password must be at least 8 characters</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password_confirm" class="form-label">{{ form.password_confirm.label }} <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                {{ form.password_confirm(class="form-control", id="password_confirm", placeholder="Confirm your password") }}
+                                <button class="btn btn-outline-secondary password-toggle" type="button" data-target="#password_confirm">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            {% if form.password_confirm.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.password_confirm.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms_and_conditions" name="terms_and_conditions" required>
+                                <label class="form-check-label" for="terms_and_conditions">
+                                    I have read and accept the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms and Conditions</a> and <a href="#" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy Policy</a>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Privacy Policy Modal -->
+                        <div class="modal fade" id="privacyModal" tabindex="-1" aria-labelledby="privacyModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-scrollable">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-dark text-white">
+                                        <h5 class="modal-title" id="privacyModalLabel">Privacy Policy</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>At Website ("we", "us", or "our"), we are committed to protecting your privacy. This Privacy Policy explains how we collect, use, and safeguard your personal information when you use our website.</p>
+
+                                        <h6 class="mt-4">Information We Collect</h6>
+                                        <p>We may collect the following information from users:</p>
+                                        <ul>
+                                            <li>Email Address: Collected during sign-up or purchases for communication and account-related purposes.</li>
+                                            <li>Payment Information: Processed through secure third-party payment gateways. We do not store your full payment details on our servers.</li>
+                                            <li>Cookies and Usage Data: We may use cookies and similar tracking technologies to enhance user experience, understand usage patterns, and improve our services.</li>
+                                        </ul>
+
+                                        <p>Your information may be used for the following purposes:</p>
+                                        <ul>
+                                            <li>To provide and maintain our services.</li>
+                                            <li>To process payments securely.</li>
+                                            <li>To improve website performance and user experience.</li>
+                                        </ul>
+
+                                        <h6 class="mt-4">Cookies</h6>
+                                        <p>Cookies are small files stored on your device that help improve site functionality. You can choose to disable cookies via your browser settings, though this may affect your ability to use certain features of the site.</p>
+
+                                        <h6 class="mt-4">Third-Party Services</h6>
+                                        <p>We use trusted third-party services such as payment gateways and possibly analytics providers. These services may collect information as governed by their own privacy policies. We are not responsible for how third parties use your data but strive to work only with reputable providers.</p>
+
+                                        <h6 class="mt-4">Data Security</h6>
+                                        <p>We implement standard security measures to protect your information. However, no method of transmission or storage over the Internet is 100% secure, and we cannot guarantee absolute security.</p>
+
+                                        <h6 class="mt-4">User Rights</h6>
+                                        <p>You have the right to:</p>
+                                        <ul>
+                                            <li>Access or correct your personal information.</li>
+                                            <li>Request deletion of your data.</li>
+                                        </ul>
+
+                                        <h6 class="mt-4">Changes to This Policy</h6>
+                                        <p>We may update this Privacy Policy from time to time. Any changes will be posted on this page, and continued use of the site implies acceptance of those changes.</p>
+
+                                        <h6 class="mt-4">Contact Us</h6>
+                                        <p>If you have any questions or concerns about this Privacy Policy, contact us at:</p>
+                                        <p>Email: support@wealthify.org.in</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">I Understand</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terms and Conditions Modal -->
+                        <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-scrollable">
+                                <div class="modal-content">
+                                    <div class="modal-header bg-dark text-white">
+                                        <h5 class="modal-title" id="termsModalLabel">Terms and Conditions</h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p>By accessing or using this Website, you agree to these Terms and Conditions. If you do not agree, please discontinue use of the Website and its resources.</p>
+
+                                        <p>This Website does not offer financial, investment, or trading advice. We are not registered financial advisors, brokers, or dealers. All information, tools, and resources are provided solely for informational and educational purposes.</p>
+
+                                        <p>Markets such as forex, crypto, and equities involve significant risk and may not be suitable for all individuals. Any charts, analytical resources, or commentary available on this Website are intended for research and learning, and should not be interpreted as signals or recommendations.</p>
+
+                                        <p>Users are fully responsible for how they apply any information from this Website. We are not liable for any financial losses, damages, or decisions made based on the content or tools provided.</p>
+
+                                        <p>We do not guarantee the accuracy, completeness, or timeliness of any content on this Website. Past results or historical analysis do not guarantee future outcomes.</p>
+
+                                        <p>All content, branding, and intellectual property found on this Website are owned by us and may not be copied or redistributed without permission.</p>
+
+                                        <p>By using this Website, you acknowledge and agree that:</p>
+                                        <ul>
+                                            <li>You are using all resources for educational purposes only.</li>
+                                            <li>You are solely responsible for your personal use of any content or tools.</li>
+                                            <li>You will not hold the Website or its team liable for any outcomes.</li>
+                                        </ul>
+
+                                        <p>We reserve the right to revise these Terms and Conditions at any time. Continued use of the Website constitutes acceptance of any updates.</p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">I Understand</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <p class="mb-0">Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

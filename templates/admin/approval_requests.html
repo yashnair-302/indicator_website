@@ -1,0 +1,109 @@
+{% extends "layout.html" %}
+
+{% block title %}Approval Requests - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Strategy Approval Requests</h1>
+    
+    <div class="alert alert-danger mb-4 admin-panel">
+        <i class="bi bi-shield-lock me-2"></i>
+        <strong>Administrator Area:</strong> Indicator Approval Management
+    </div>
+    
+    {% if pending_requests %}
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        There {{ 'are' if pending_requests|length > 1 else 'is' }} <strong>{{ pending_requests|length }}</strong> pending 
+        approval request{{ 's' if pending_requests|length > 1 else '' }} that require{{ '' if pending_requests|length > 1 else 's' }} your attention.
+    </div>
+    
+    {% for user_script, user, script in pending_requests %}
+    <div class="card mb-4">
+        <div class="card-header bg-warning-subtle">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <span class="badge bg-secondary me-2">#{{ user_script.id }}</span>
+                    Approval Request for {{ script.name }}
+                </h5>
+                <span class="badge bg-warning text-dark">Pending</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="mb-3">Script Information</h6>
+                    <div class="d-flex mb-3">
+                        <img src="{{ script.image_url or 'https://images.unsplash.com/photo-1542744173-05336fcc7ad4' }}" 
+                             alt="{{ script.name }}" class="img-thumbnail me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                        <div>
+                            <h5>{{ script.name }}</h5>
+                            <p class="text-muted mb-0">Script ID: {{ script.id }}</p>
+                            <p class="mb-0">
+                        Monthly: ₹{{ "%.2f"|format(script.price_monthly) }} | 
+                        Yearly: ₹{{ "%.2f"|format(script.price_yearly) }}
+                    </p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <strong>Description:</strong>
+                        <p class="mb-0">{{ script.description|truncate(150) }}</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <h6 class="mb-3">User Information</h6>
+                    <p><strong>Username:</strong> {{ user.username }}</p>
+                    <p><strong>Email:</strong> {{ user.email }}</p>
+                    <p><strong>TradingView ID:</strong> {{ user_script.tradingview_id or user.tradingview_id or 'Not provided' }}</p>
+                    <p><strong>Purchase Date:</strong> {{ user_script.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                    <p><strong>Order ID:</strong> {{ user_script.order_id }}</p>
+                    <p>
+                        <strong>Subscription:</strong> 
+                        <span class="badge bg-primary">
+                            {% if user_script.subscription_type == 'yearly' %}
+                                Yearly (expires: {{ user_script.expires_at.strftime('%Y-%m-%d') if user_script.expires_at else 'N/A' }})
+                            {% else %}
+                                Monthly (expires: {{ user_script.expires_at.strftime('%Y-%m-%d') if user_script.expires_at else 'N/A' }})
+                            {% endif %}
+                        </span>
+                    </p>
+                </div>
+            </div>
+            
+            <hr>
+            
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="alert alert-info mb-0 flex-grow-1 me-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Please verify the TradingView ID before approving access to this script.
+                </div>
+                
+                <form action="{{ url_for('admin.approve_script', user_script_id=user_script.id) }}" method="POST" class="d-inline">
+                    {{ form.csrf_token }}
+                    <input type="hidden" name="user_script_id" value="{{ user_script.id }}">
+                    <div class="btn-group">
+                        <button type="submit" name="approve" class="btn btn-success">Approve</button>
+                        <button type="submit" name="reject" class="btn btn-danger">Reject</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    
+    {% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="bi bi-check-circle fs-1 text-success mb-3"></i>
+            <h4>No Pending Approval Requests</h4>
+            <p class="text-muted">All script approval requests have been processed.</p>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary mt-3">
+                Return to Dashboard
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

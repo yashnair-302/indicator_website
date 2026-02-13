@@ -1,0 +1,220 @@
+{% extends "layout.html" %}
+
+{% block title %}Add New Strategy - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.scripts') }}">Strategies</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Add New Strategy</li>
+        </ol>
+    </nav>
+
+    <div class="alert alert-danger mb-4 admin-panel">
+        <i class="bi bi-shield-lock me-2"></i>
+        <strong>Administrator Area:</strong> Adding New Strategy
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-dark">
+                    <h4 class="mb-0">Add New Indicator</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" action="{{ url_for('admin.add_script') }}">
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label">{{ form.name.label }} <span class="text-danger">*</span></label>
+                            {{ form.name(class="form-control", id="name") }}
+                            {% if form.name.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.name.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">{{ form.description.label }} <span class="text-danger">*</span></label>
+                            {{ form.description(class="form-control", id="description", rows="5") }}
+                            {% if form.description.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.description.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Provide a detailed description of the indicator, its purpose, and benefits.</div>
+                        </div>
+
+
+
+                        <div class="mb-3">
+                            <label for="price_monthly" class="form-label">{{ form.price_monthly.label }} <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                {{ form.price_monthly(class="form-control", id="price_monthly", placeholder="0") }}
+                            </div>
+                            {% if form.price_monthly.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.price_monthly.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Monthly subscription price in Indian Rupees.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="price_yearly" class="form-label">{{ form.price_yearly.label }} <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                {{ form.price_yearly(class="form-control", id="price_yearly", placeholder="0") }}
+                            </div>
+                            {% if form.price_yearly.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.price_yearly.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Yearly subscription price in Indian Rupees (typically offers savings compared to monthly).</div>
+                        </div>
+
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <h5 class="mb-0">Script Image</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="image" class="form-label">{{ form.image.label }}</label>
+                                    {{ form.image(class="form-control", id="image", accept="image/*") }}
+                                    {% if form.image.errors %}
+                                        <div class="text-danger">
+                                            {% for error in form.image.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">Upload an image file (JPG, PNG only). Recommended size: 800x600 pixels.</div>
+                                </div>
+
+                                <div class="text-center my-3">
+                                    <span class="text-muted">- OR -</span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="image_url" class="form-label">{{ form.image_url.label }}</label>
+                                    {{ form.image_url(class="form-control", id="image_url", placeholder="https://...") }}
+                                    {% if form.image_url.errors %}
+                                        <div class="text-danger">
+                                            {% for error in form.image_url.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">Enter an image URL if you prefer to use an external image.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="features" class="form-label">{{ form.features.label }}</label>
+                            {{ form.features(class="form-control", id="features", rows="5") }}
+                            {% if form.features.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.features.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">List the features of the indicator, one per line. These will be displayed as bullet points.</div>
+                        </div>
+
+                        <div class="mb-4 form-check">
+                            {{ form.is_active(class="form-check-input", id="is_active") }}
+                            <label class="form-check-label" for="is_active">{{ form.is_active.label }}</label>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('admin.orders') }}" class="btn btn-outline-secondary">Cancel</a>
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-dark">
+                    <h5 class="mb-0">Image Preview</h5>
+                </div>
+                <div class="card-body text-center">
+                    <img id="image-preview" src="#" alt="Indicator Preview" class="img-fluid rounded mb-3" style="max-height: 200px; display: none;">
+                    <p class="text-muted" id="preview-placeholder">Image preview will appear here...</p>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header bg-dark">
+                    <h5 class="mb-0">Guidelines</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item">Use clear, descriptive names</li>
+                        <li class="list-group-item">Provide detailed descriptions</li>
+                        <li class="list-group-item">Set competitive pricing</li>
+                        <li class="list-group-item">List all key features</li>
+                        <li class="list-group-item">Use high-quality images</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const imageUrlInput = document.getElementById('image_url');
+        const imagePreview = document.getElementById('image-preview');
+        const previewPlaceholder = document.getElementById('preview-placeholder');
+
+        // Preview image when URL is entered
+        if (imageUrlInput && imagePreview) {
+            imageUrlInput.addEventListener('input', function() {
+                const url = imageUrlInput.value.trim();
+                if (url) {
+                    imagePreview.src = url;
+                    imagePreview.style.display = 'block';
+                    previewPlaceholder.style.display = 'none';
+
+                    imagePreview.onerror = function() {
+                        imagePreview.style.display = 'none';
+                        previewPlaceholder.style.display = 'block';
+                        previewPlaceholder.textContent = 'Invalid image URL. Please check the address.';
+                    };
+                } else {
+                    imagePreview.style.display = 'none';
+                    previewPlaceholder.style.display = 'block';
+                    previewPlaceholder.textContent = 'Image preview will appear here...';
+                }
+            });
+
+            // Trigger for initial load if URL is already present
+            if (imageUrlInput.value.trim()) {
+                imagePreview.src = imageUrlInput.value.trim();
+                imagePreview.style.display = 'block';
+                previewPlaceholder.style.display = 'none';
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% extends "layout.html" %}
+
+{% block title %}Order Management - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Order Management</h1>
+    
+    <div class="alert alert-danger mb-4 admin-panel">
+        <i class="bi bi-shield-lock me-2"></i>
+        <strong>Administrator Area:</strong> Order Management
+    </div>
+    
+    <div class="card">
+        <div class="card-header bg-dark">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">All Orders</h5>
+                <div class="input-group w-auto">
+                    <input type="text" id="orderSearch" class="form-control" placeholder="Search orders...">
+                    <button class="btn btn-outline-secondary" type="button">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            {% if orders %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-dark-subtle">
+                        <tr>
+                            <th>Order ID</th>
+                            <th>User</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Payment ID</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr class="order-row">
+                            <td>
+                                <span class="badge bg-secondary order-id">#{{ order.id }}</span>
+                                <small class="d-block text-muted mt-1">{{ order.razorpay_order_id }}</small>
+                            </td>
+                            <td class="username">{{ order.user.username }}</td>
+                            <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                            <td>
+                                {% if order.razorpay_payment_id %}
+                                <small class="text-success">{{ order.razorpay_payment_id }}</small>
+                                {% else %}
+                                <span class="text-danger">Not available</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if order.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                                {% elif order.status == 'completed' %}
+                                <span class="badge bg-success">Completed</span>
+                                {% elif order.status == 'failed' %}
+                                <span class="badge bg-danger">Failed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#orderDetails-{{ order.id }}">
+                                    <i class="bi bi-eye"></i> View
+                                </button>
+                            </td>
+                        </tr>
+                        <tr class="collapse" id="orderDetails-{{ order.id }}">
+                            <td colspan="7" class="p-0">
+                                <div class="card card-body m-2 border">
+                                    <h6>Order Items:</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead class="table-secondary">
+                                                <tr>
+                                                    <th>Script ID</th>
+                                                    <th>Script Name</th>
+                                                    <th>Price</th>
+                                                    <th>Approval Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for item in order.items %}
+                                                <tr>
+                                                    <td>{{ item.script.id }}</td>
+                                                    <td>{{ item.script.name }}</td>
+                                                    <td>${{ "%.2f"|format(item.price) }}</td>
+                                                    <td>
+                                                        {% set user_script = order.user_scripts|selectattr('script_id', 'equalto', item.script.id)|first %}
+                                                        {% if user_script %}
+                                                            {% if user_script.approval_status == 'pending' %}
+                                                            <span class="badge bg-warning text-dark">Pending</span>
+                                                            {% elif user_script.approval_status == 'approved' %}
+                                                            <span class="badge bg-success">Approved</span>
+                                                            {% elif user_script.approval_status == 'rejected' %}
+                                                            <span class="badge bg-danger">Rejected</span>
+                                                            {% endif %}
+                                                        {% else %}
+                                                            <span class="badge bg-secondary">Unknown</span>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                    <div class="mt-3">
+                                        <h6>Customer Information:</h6>
+                                        <p><strong>Username:</strong> {{ order.user.username }}</p>
+                                        <p><strong>Email:</strong> {{ order.user.email }}</p>
+                                        <p><strong>TradingView ID:</strong> {{ order.user.tradingview_id or 'Not provided' }}</p>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <span class="text-muted">Last Updated: {{ order.updated_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                                        <span><strong>Total:</strong> ${{ "%.2f"|format(order.total_amount) }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-cart-x fs-1 text-muted"></i>
+                <p class="mt-3">No orders have been placed yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- No Results Message (hidden by default) -->
+    <div id="noResults" class="text-center py-5 d-none">
+        <i class="bi bi-search fs-1 text-muted"></i>
+        <p class="mt-3">No orders found matching your search.</p>
+        <button id="clearSearch" class="btn btn-outline-secondary">Clear Search</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('orderSearch');
+        const orderRows = document.querySelectorAll('.order-row');
+        const noResults = document.getElementById('noResults');
+        const clearSearch = document.getElementById('clearSearch');
+        const tableParent = orderRows[0]?.parentElement.parentElement.parentElement.parentElement;
+        
+        // Search functionality
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            let resultsFound = false;
+            
+            orderRows.forEach(row => {
+                const orderId = row.querySelector('.order-id').textContent.toLowerCase();
+                const username = row.querySelector('.username').textContent.toLowerCase();
+                
+                if (orderId.includes(searchTerm) || username.includes(searchTerm)) {
+                    row.style.display = '';
+                    const detailsRow = row.nextElementSibling;
+                    if (detailsRow && detailsRow.classList.contains('collapse')) {
+                        detailsRow.style.display = '';
+                    }
+                    resultsFound = true;
+                } else {
+                    row.style.display = 'none';
+                    const detailsRow = row.nextElementSibling;
+                    if (detailsRow && detailsRow.classList.contains('collapse')) {
+                        detailsRow.style.display = 'none';
+                    }
+                }
+            });
+            
+            // Show/hide no results message
+            if (resultsFound) {
+                noResults.classList.add('d-none');
+                tableParent.classList.remove('d-none');
+            } else {
+                noResults.classList.remove('d-none');
+                tableParent.classList.add('d-none');
+            }
+        });
+        
+        // Clear search
+        clearSearch.addEventListener('click', function() {
+            searchInput.value = '';
+            orderRows.forEach(row => {
+                row.style.display = '';
+                const detailsRow = row.nextElementSibling;
+                if (detailsRow && detailsRow.classList.contains('collapse')) {
+                    detailsRow.style.display = '';
+                }
+            });
+            noResults.classList.add('d-none');
+            tableParent.classList.remove('d-none');
+        });
+    });
+</script>
+{% endblock %}

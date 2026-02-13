@@ -1,0 +1,17 @@
+email-validator
+flask-login
+flask
+flask-sqlalchemy
+gunicorn
+psycopg2-binary
+flask-wtf
+python-dotenv
+razorpay
+werkzeug
+SQLAlchemy
+flask-compress
+htmlmin
+
+google-auth
+google-auth-oauthlib
+requests
